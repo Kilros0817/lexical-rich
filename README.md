@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lexical Rich Text Editor
 
-## Getting Started
+A rich text editor built with [Lexical](https://lexical.dev) and [Next.js](https://nextjs.org). It provides a toolbar for formatting, block types, lists, and alignment, with undo/redo and a JSON state report for debugging or persistence.
 
-First, run the development server:
+## Features
+
+- **Block types** — Normal (paragraph), H1, H2, H3
+- **Text formatting** — Bold, italic, underline, strikethrough
+- **Lists** — Bullet and numbered lists (toggle on/off)
+- **Alignment** — Left, center, right, justify
+- **History** — Undo and redo
+- **HTML import** — Paste or load HTML; inline styles for font size, background color, and text color are preserved (within allowed ranges)
+- **Report** — “Report” button outputs the current editor state as JSON for inspection or saving
+
+## Tech stack
+
+- **Lexical** (v0.41) — extensible text editor framework
+- **Next.js** 14 (App Router)
+- **React** 18
+- **TypeScript**
+- **Tailwind CSS**
+- **react-icons** — Material Design icons for the toolbar
+
+## Prerequisites
+
+- Node.js 18+
+- npm, yarn, pnpm, or bun
+
+## Getting started
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command        | Description                |
+|----------------|----------------------------|
+| `npm run dev`  | Start dev server (Next.js) |
+| `npm run build`| Build for production       |
+| `npm run start`| Start production server    |
+| `npm run lint` | Run ESLint                 |
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+├── components/
+│   ├── RichTextEditor.tsx   # Main editor: composer, plugins, config
+│   ├── theme.ts             # Lexical theme class names
+│   ├── styleConfig.ts       # Allowed font size & color for HTML import
+│   ├── editor.css           # Editor and toolbar styles
+│   └── plugins/
+│       └── ToolbarPlugin.tsx # Toolbar UI and format/block commands
+├── layout.tsx
+├── page.tsx
+└── globals.css
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Key pieces
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **`RichTextEditor`** — Wires up `LexicalComposer` with `RichTextPlugin`, `ContentEditable`, `HistoryPlugin`, `ListPlugin`, `AutoFocusPlugin`, `ToolbarPlugin`, and a custom `ReportPlugin`. Registers nodes (paragraph, text, list, heading) and custom HTML import that preserves allowed inline styles.
+- **`ToolbarPlugin`** — Toolbar that reflects selection state and dispatches Lexical commands for formatting, block type, and alignment.
+- **`styleConfig`** — `parseAllowedFontSize` (8–72px) and `parseAllowedColor` (rgb only) used when importing HTML so pasted content is sanitized.
 
-## Deploy on Vercel
+## Extending
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Add more **nodes** in `editorConfig.nodes` and corresponding theme entries in `theme.ts`.
+- Add **toolbar actions** in `ToolbarPlugin` (e.g. links, code, quotes) by dispatching the right Lexical commands or custom commands.
+- Use the **Report** JSON for persistence: send it to your API or save to storage, then restore with `editor.setEditorState(editor.parseEditorState(json))` (or equivalent).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Learn more
+
+- [Lexical docs](https://lexical.dev/docs)
+- [Next.js docs](https://nextjs.org/docs)
